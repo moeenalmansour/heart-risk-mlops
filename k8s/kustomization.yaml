@@ -8,4 +8,4 @@ resources:
 images:
   - name: heart-risk-api
     newName: ghcr.io/moeenalmansour/heart-risk-mlops
-    newTag: sha-de540e7
+    newTag: sha-6c0e93f
