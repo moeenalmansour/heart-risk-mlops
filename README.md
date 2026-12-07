@@ -97,7 +97,7 @@ If it fails, CI stops and no image is built.
 3. **deploy:** write the new image tag into `k8s/kustomization.yaml` and commit it, so Argo CD deploys it
 
 ## Docker
-
+Make sure to train and promote the model first (`python -m training.train` and `python -m training.promote`) so `models/` is populated before building the image:
 ```powershell
 docker build -t heart-risk-api .
 docker run -p 8000:8000 heart-risk-api
