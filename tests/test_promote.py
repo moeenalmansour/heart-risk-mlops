@@ -10,6 +10,12 @@ from training.train import train
 DATA_PATH = "data/heart.csv"
 
 
+@pytest.mark.parametrize("invalid_score", [float("nan"), float("inf"), float("-inf")])
+def test_gate_rejects_non_finite_metrics(invalid_score):
+    metrics = dict(promote.MINIMUM_METRICS, roc_auc=invalid_score)
+    assert promote.failed_checks(metrics) == ["roc_auc"]
+
+
 @pytest.fixture
 def temporary_mlflow(tmp_path, monkeypatch):
     data_path = str(Path(DATA_PATH).resolve())

@@ -1,4 +1,5 @@
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -13,7 +14,12 @@ OUTPUT_DIR = Path("models")
 
 
 def failed_checks(metrics: dict) -> list[str]:
-    return [name for name, minimum in MINIMUM_METRICS.items() if metrics.get(name, 0) < minimum]
+    failures = []
+    for name, minimum in MINIMUM_METRICS.items():
+        value = metrics.get(name, math.nan)
+        if not math.isfinite(value) or value < minimum:
+            failures.append(name)
+    return failures
 
 
 def export_model(run_id: str, version: str, metrics: dict, output_dir: Path):
@@ -29,7 +35,7 @@ def promote(run_id: str, output_dir: Path = OUTPUT_DIR) -> bool:
     metrics = client.get_run(run_id).data.metrics
     failures = failed_checks(metrics)
     if failures:
-        print(f"Gate FAILED, below minimum: {failures}")
+        print(f"Gate FAILED, missing, non-finite, or below minimum: {failures}")
         return False
 
     version = client.search_model_versions(f"run_id='{run_id}'")[0].version
